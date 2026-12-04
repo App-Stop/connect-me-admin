@@ -8,7 +8,14 @@ import { Field, Input, Switch } from '../components/ui/form'
 import { ConfirmDialog } from '../components/ui/Modal'
 import { fmtDateTime } from '../lib/format'
 
-type NumKey = Exclude<keyof Omit<SettingsT, 'updatedAt'>, 'usageLimitsEnabled'>
+type NumKey = Exclude<keyof Omit<SettingsT, 'updatedAt'>, 'usageLimitsEnabled' | 'waitlistOpen'>
+
+// A free member gets the larger of the waitlist number and the free number.
+const FREE_PAIR: Partial<Record<NumKey, NumKey>> = {
+  waitlistRequestsPerDay: 'freeRequestsPerDay',
+  waitlistDatePlansPerWeek: 'freeDatePlansPerWeek',
+  waitlistBroadcastsPerDay: 'freeBroadcastsPerDay',
+}
 type Def = { key: NumKey; label: string; unit: string; min: number; max: number; help: string; applies: string }
 
 const SECTIONS: { title: string; subtitle?: string; fields: Def[] }[] = [
@@ -43,6 +50,15 @@ const SECTIONS: { title: string; subtitle?: string; fields: Def[] }[] = [
       { key: 'freeAiWritingPerDay', label: 'AI writing per day', unit: 'per day', min: 1, max: 1000, help: 'Chat AI writing calls of a free user in one calendar day.', applies: 'See the master switch.' },
     ],
   },
+  {
+    title: 'Website waitlist',
+    subtitle: 'A free user who made the account with an email from the waitlist is a waitlist member. A free member gets these higher limits.',
+    fields: [
+      { key: 'waitlistRequestsPerDay', label: 'Requests per day (member)', unit: 'per day', min: 1, max: 1000, help: 'Connect requests and date requests of a free member in one day. One shared number.', applies: 'At once, to all members. The limits work only while the master switch is on.' },
+      { key: 'waitlistDatePlansPerWeek', label: 'Date plans per week (member)', unit: 'per week', min: 1, max: 1000, help: 'Date plans of a free member in one week. The week starts on Sunday.', applies: 'At once, to all members. The limits work only while the master switch is on.' },
+      { key: 'waitlistBroadcastsPerDay', label: 'Broadcasts per day (member)', unit: 'per day', min: 1, max: 100, help: 'Broadcasts of a free member in one day. Cannot be more than the ConnectMe+ number.', applies: 'At once, to all members. The limits work only while the master switch is on.' },
+    ],
+  },
 ]
 
 const NUM_KEYS = SECTIONS.flatMap((s) => s.fields.map((f) => f.key))
@@ -63,6 +79,7 @@ function SettingsForm({ data }: { data: SettingsT }) {
   const m = useUpdateSettings()
   const [nums, setNums] = useState<Record<NumKey, string>>(() => Object.fromEntries(NUM_KEYS.map((k) => [k, String(data[k])])) as Record<NumKey, string>)
   const [limitsOn, setLimitsOn] = useState(data.usageLimitsEnabled)
+  const [waitOpen, setWaitOpen] = useState(data.waitlistOpen)
   const [confirm, setConfirm] = useState(false)
   const [server, setServer] = useState<ReturnType<typeof asApiError> | null>(null)
 
@@ -78,6 +95,8 @@ function SettingsForm({ data }: { data: SettingsT }) {
     const free = Number(nums.freeBroadcastsPerDay)
     const prem = Number(nums.premiumBroadcastsPerDay)
     if (!e.freeBroadcastsPerDay && !e.premiumBroadcastsPerDay && free > prem) e.freeBroadcastsPerDay = 'Cannot be more than the ConnectMe+ broadcasts per day.'
+    const wait = Number(nums.waitlistBroadcastsPerDay)
+    if (!e.waitlistBroadcastsPerDay && !e.premiumBroadcastsPerDay && wait > prem) e.waitlistBroadcastsPerDay = 'Cannot be more than the ConnectMe+ broadcasts per day.'
     return e
   }, [nums])
 
@@ -89,8 +108,9 @@ function SettingsForm({ data }: { data: SettingsT }) {
       if (nums[k].trim() !== '' && Number.isInteger(v) && v !== data[k]) body[k] = v
     }
     if (limitsOn !== data.usageLimitsEnabled) body.usageLimitsEnabled = limitsOn
+    if (waitOpen !== data.waitlistOpen) body.waitlistOpen = waitOpen
     return body
-  }, [nums, limitsOn, data])
+  }, [nums, limitsOn, waitOpen, data])
 
   const changedKeys = Object.keys(changed)
   const hasErrors = Object.keys(errors).length > 0
@@ -115,10 +135,11 @@ function SettingsForm({ data }: { data: SettingsT }) {
   const reset = () => {
     setNums(Object.fromEntries(NUM_KEYS.map((k) => [k, String(data[k])])) as Record<NumKey, string>)
     setLimitsOn(data.usageLimitsEnabled)
+    setWaitOpen(data.waitlistOpen)
     setServer(null)
   }
 
-  const unclaimed = server?.unclaimed([...NUM_KEYS, 'usageLimitsEnabled']) ?? []
+  const unclaimed = server?.unclaimed([...NUM_KEYS, 'usageLimitsEnabled', 'waitlistOpen']) ?? []
 
   return (
     <div className="space-y-6 animate-rise pb-28">
@@ -145,10 +166,31 @@ function SettingsForm({ data }: { data: SettingsT }) {
             </div>
           )}
 
+          {sec.title === 'Website waitlist' && (
+            <div className="mb-6 rounded-2xl border border-line bg-raised/60 p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-bold text-snow">Waitlist open <Badge tone={waitOpen ? 'good' : 'neutral'} className="ml-2 align-middle">{waitOpen ? 'Open' : 'Closed'}</Badge></p>
+                  <p className="mt-1 max-w-xl text-sm leading-6 text-muted">While it is on, people can join the waitlist on the website.</p>
+                </div>
+                <Switch checked={waitOpen} onChange={setWaitOpen} label="Waitlist open" />
+              </div>
+              {!waitOpen && (
+                <Notice tone="warn" className="mt-4">
+                  Nobody new can join. Members keep the benefit, and a person who is already on the list can still become a member.
+                </Notice>
+              )}
+              {server?.fieldError('waitlistOpen') && <p className="mt-2 text-sm text-[#ff8a8a]">{server.fieldError('waitlistOpen')}</p>}
+            </div>
+          )}
+
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
             {sec.fields.map((f) => {
               const err = errors[f.key] ?? server?.fieldError(f.key)
               const isChanged = f.key in changed
+              // A member gets the larger of the two numbers: tell the admin when the waitlist number has no effect.
+              const freeKey = FREE_PAIR[f.key]
+              const lessThanFree = !err && freeKey !== undefined && Number.isInteger(Number(nums[f.key])) && Number(nums[f.key]) < Number(nums[freeKey])
               return (
                 <Field
                   key={f.key}
@@ -160,6 +202,11 @@ function SettingsForm({ data }: { data: SettingsT }) {
                       {f.help}
                       <br />
                       <span className="text-muted/50">Applies: {f.applies}</span>
+                      {lessThanFree && (
+                        <span className="mt-1 block font-medium text-warn">
+                          This is less than the free number ({nums[freeKey!]}). A member gets the larger number, so members get {nums[freeKey!]}.
+                        </span>
+                      )}
                     </>
                   }
                   right={isChanged ? <Badge tone="brand">Changed</Badge> : undefined}
@@ -206,10 +253,10 @@ function SettingsForm({ data }: { data: SettingsT }) {
           <Notice tone="warn">This changes the platform. The change is for <b>all users</b>.</Notice>
           <ul className="space-y-1.5">
             {changedKeys.map((k) => {
-              const isBool = k === 'usageLimitsEnabled'
-              const label = isBool ? 'Usage limits' : DEFS[k as NumKey].label
-              const from = isBool ? (data.usageLimitsEnabled ? 'On' : 'Off') : String(data[k as NumKey])
-              const to = isBool ? (limitsOn ? 'On' : 'Off') : String((changed as Record<string, number>)[k])
+              const isBool = k === 'usageLimitsEnabled' || k === 'waitlistOpen'
+              const label = k === 'usageLimitsEnabled' ? 'Usage limits' : k === 'waitlistOpen' ? 'Waitlist open' : DEFS[k as NumKey].label
+              const from = isBool ? ((data as unknown as Record<string, boolean>)[k] ? 'On' : 'Off') : String(data[k as NumKey])
+              const to = isBool ? ((changed as Record<string, boolean>)[k] ? 'On' : 'Off') : String((changed as Record<string, number>)[k])
               return (
                 <li key={k} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2">
                   <span className="text-mist">{label}</span>

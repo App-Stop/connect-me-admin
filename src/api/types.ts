@@ -88,6 +88,7 @@ export type UserDetail = {
   photos: FileObj[]
   verificationStatus: VerificationStatus
   isVerified: boolean
+  isWaitlistMember?: boolean
   location: Place | null
   lastActiveAt: string | null
   isOnboardingComplete: boolean
@@ -307,8 +308,23 @@ export type Settings = {
   freeBroadcastsPerDay: number
   premiumBroadcastsPerDay: number
   freeAiWritingPerDay: number
+  waitlistOpen: boolean
+  waitlistRequestsPerDay: number
+  waitlistDatePlansPerWeek: number
+  waitlistBroadcastsPerDay: number
   updatedAt: string
 }
+
+// ---------- Waitlist ----------
+export type WaitlistEntry = {
+  _id: string
+  email: string
+  city: string
+  createdAt: string
+  claimedAt: string | null
+  user: { _id: string; firstName: string | null; lastName: string | null; email: string | null; isDeleted: boolean } | null
+}
+export type WaitlistCounts = { total: number; signedUp: number; waiting: number }
 
 // ---------- Overview ----------
 type Counts<K extends string> = Record<K, number>
@@ -333,6 +349,7 @@ export type Overview = {
     }
   } & SubscriptionCounts
   broadcasts: { total: number; started: Counts<'last24Hours' | 'last7Days' | 'last30Days'> } & BroadcastCounts
+  waitlist?: { total: number; signedUp: number; waiting: number; new: Counts<'last24Hours' | 'last7Days' | 'last30Days'> }
 }
 
 export type FieldOptions = {

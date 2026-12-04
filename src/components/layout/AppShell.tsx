@@ -8,7 +8,13 @@ import Icon, { type IconName } from '../Icon'
 type NavItem = { to: string; label: string; icon: IconName; end?: boolean }
 const groups: { title: string; items: NavItem[] }[] = [
   { title: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: 'grid', end: true }] },
-  { title: 'People', items: [{ to: '/users', label: 'Users', icon: 'users' }] },
+  {
+    title: 'People',
+    items: [
+      { to: '/users', label: 'Users', icon: 'users' },
+      { to: '/waitlist', label: 'Waitlist', icon: 'mail' },
+    ],
+  },
   {
     title: 'Activity',
     items: [

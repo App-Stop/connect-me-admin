@@ -28,6 +28,8 @@ import type {
   UserCounts,
   UserReport,
   UserRow,
+  WaitlistCounts,
+  WaitlistEntry,
 } from './types'
 
 export type Params = Record<string, string | undefined>
@@ -230,6 +232,10 @@ export function useNotificationActions() {
     }),
   }
 }
+
+// ---------- Waitlist (read-only) ----------
+export const useWaitlist = (p: Params) =>
+  useList<Listed<'entries', WaitlistEntry, WaitlistCounts>>('waitlist', '/admin/waitlist', p)
 
 // ---------- Settings ----------
 export const useSettings = () =>

@@ -105,6 +105,7 @@ function ProfileTab({ user }: { user: UserT }) {
               {verifiedAt && <span className="text-xs font-normal text-muted/80">on {fmtDateTime(verifiedAt)}</span>}
             </span>
           </Detail>
+          <Detail label="Waitlist member">{user.isWaitlistMember ? <Badge tone="info">Waitlist member</Badge> : 'No'}</Detail>
           <Detail label="Sign-up">{user.isOnboardingComplete ? `Complete · ${fmtDateTime(user.onboardingCompletedAt)}` : 'Not finished'}</Detail>
           <Detail label="Last active">{fmtDateTime(user.lastActiveAt)}</Detail>
           <Detail label="Joined">{fmtDateTime(user.createdAt)}</Detail>
@@ -219,7 +220,10 @@ export default function UserDetail() {
                   <span>
                     <span className="flex flex-wrap items-center gap-3">
                       {name}
-                      <span className="flex items-center gap-2 text-base"><StateBadges person={user} /></span>
+                      <span className="flex items-center gap-2 text-base">
+                        <StateBadges person={user} />
+                        {user.isWaitlistMember && <Badge tone="info">Waitlist member</Badge>}
+                      </span>
                     </span>
                     <span className="mt-1 block text-sm font-medium text-muted">{user.email}</span>
                   </span>

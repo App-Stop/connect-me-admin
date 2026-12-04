@@ -197,6 +197,24 @@ export default function Overview() {
                     ]}
                   />
 
+                  {d.waitlist && (
+                    <StatCard
+                      title="Waitlist"
+                      icon="mail"
+                      value={fmtNum(d.waitlist.total)}
+                      caption="people on the website waitlist"
+                      to="/waitlist"
+                      rows={[
+                        { label: 'Signed up', value: d.waitlist.signedUp, to: '/waitlist?tab=signed-up' },
+                        { label: 'Waiting', value: d.waitlist.waiting, to: '/waitlist?tab=waiting' },
+                        // These count back from now: they do not open a date filter.
+                        { label: 'New · 24 hours', value: d.waitlist.new.last24Hours },
+                        { label: 'New · 7 days', value: d.waitlist.new.last7Days },
+                        { label: 'New · 30 days', value: d.waitlist.new.last30Days },
+                      ]}
+                    />
+                  )}
+
                   <StatCard
                     title="Subscriptions"
                     icon="card"

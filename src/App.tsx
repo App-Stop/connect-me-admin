@@ -18,6 +18,7 @@ import { PlansPage, SubscriptionDetail, Subscriptions } from './pages/Subscripti
 import { TicketDetail, Tickets } from './pages/Tickets'
 import UserDetail from './pages/UserDetail'
 import Users from './pages/Users'
+import Waitlist from './pages/Waitlist'
 
 function RequireAuth() {
   const { status, retry } = useAuth()
@@ -70,6 +71,7 @@ export default function App() {
           <Route index element={<Overview />} />
           <Route path="users" element={<Users />} />
           <Route path="users/:id" element={<UserDetail />} />
+          <Route path="waitlist" element={<Waitlist />} />
           <Route path="dates" element={<Dates />} />
           <Route path="dates/:id" element={<DateDetail />} />
           <Route path="broadcasts" element={<Broadcasts />} />

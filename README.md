@@ -33,6 +33,7 @@ The development server is shared and holds test data. The test admin account is 
 | `/profile`, `/profile/password` | 2 | Profile, change password, sign out |
 | `/` | 3 | Dashboard numbers, queue cards, estimated revenue |
 | `/users`, `/users/:id` | 4, 5 | User list, details, activity tabs, deactivate / reactivate |
+| `/waitlist` | Waitlist guide | Website waitlist (read-only). Settings has a "Website waitlist" section, the dashboard a Waitlist card, the user details a "Waitlist member" label |
 | `/dates`, `/dates/:id` | 7 | Date list and details (read-only) |
 | `/broadcasts`, `/broadcasts/:id` | 6 | Broadcast list and details (read-only) |
 | `/subscriptions`, `/subscriptions/plans`, `/subscriptions/:id` | 8 | Subscriptions, plans, event log (read-only) |
