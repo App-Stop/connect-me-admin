@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: #0a0505;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink font-sans text-snow antialiased;
+    background-image:
+      radial-gradient(900px 480px at 85% -10%, rgba(240, 61, 61, 0.12), transparent 60%),
+      radial-gradient(700px 400px at -5% 110%, rgba(60, 12, 12, 0.55), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(240, 61, 61, 0.45);
+  }
+  /* slim dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+  input[type='date'],
+  input[type='datetime-local'] {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid rgba(240, 61, 61, 0.8);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-3xl border border-line bg-panel/80 backdrop-blur-sm;
+  }
+  .input {
+    @apply h-11 w-full rounded-full border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-snow outline-none transition placeholder:text-snow/35 focus:border-accent/70 focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  textarea.input {
+    @apply h-auto min-h-[110px] rounded-2xl py-3 leading-6;
+  }
+  select.input {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23c4bdbd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 16px center;
+  }
+  select.input option {
+    background: #1a1313;
+    color: #f9f4f4;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted/80;
+  }
+  .th {
+    @apply whitespace-nowrap px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted/70;
+  }
+  .td {
+    @apply px-4 py-3 align-middle text-sm;
+  }
+}
+
+@layer utilities {
+  .text-gradient-brand {
+    background-image: linear-gradient(180deg, #fa4747 0%, #b3282a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  /* "backwards", not "both": a translate that stays after the animation would make this element
+     the containing block of every fixed child (save bar, modals) and move them off the screen. */
+  .animate-rise {
+    animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .btn-lift {
+    transition-property: filter, background-color, transform, box-shadow, border-color;
+    transition-duration: 200ms;
+  }
+  .btn-lift:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
